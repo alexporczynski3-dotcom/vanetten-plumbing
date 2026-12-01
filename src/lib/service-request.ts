@@ -53,7 +53,7 @@ export const serviceRequestSchema = z.object({
     .or(z.literal('')),
   town: z.string().trim().min(1, 'Please select your town.'),
   service: z.string().trim().min(1, 'Please choose what you need help with.'),
-  urgency: z.enum(URGENCY),
+  urgency: z.string().trim().min(1, 'Please select a timeframe.').max(100),
   message: z.string().trim().max(2000, 'Please keep details under 2,000 characters.'),
 });
 
