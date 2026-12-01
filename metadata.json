@@ -1,0 +1,6 @@
+{
+  "name": "Van Etten Plumbing & Heating",
+  "description": "Van Etten Plumbing & Heating in Ansonia, CT. Open 24 hours. Water heaters, pipe replacement, repairs and heating across the Lower Naugatuck Valley.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
