@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { AlertCircle, CheckCircle2, Phone } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Mail, Phone } from 'lucide-react';
 import {
+  EMAIL_ADDRESS,
   PHONE_DISPLAY,
   SERVICES,
   TEL_HREF,
@@ -34,6 +35,7 @@ export function RequestForm({ selectedService, selectedTown }: RequestFormProps)
   const [confirmation, setConfirmation] = useState<{
     firstName: string;
     referenceCode: string;
+    mailtoHref: string;
   } | null>(null);
 
   useEffect(() => {
@@ -99,9 +101,17 @@ export function RequestForm({ selectedService, selectedTown }: RequestFormProps)
       }
 
       const firstName = parsed.data.name.trim().split(/\s+/)[0] || 'there';
+      const refCode = data.referenceCode ?? 'RECEIVED';
+      const subject = encodeURIComponent(
+        `Service Request (${refCode}): ${parsed.data.service} in ${parsed.data.town}`,
+      );
+      const body = encodeURIComponent(
+        `Name: ${parsed.data.name}\nPhone: ${parsed.data.phone}${parsed.data.email ? `\nEmail: ${parsed.data.email}` : ''}\nTown: ${parsed.data.town}\nService: ${parsed.data.service}\nUrgency: ${parsed.data.urgency}${parsed.data.message ? `\nDetails: ${parsed.data.message}` : ''}`,
+      );
       setConfirmation({
         firstName,
-        referenceCode: data.referenceCode ?? 'RECEIVED',
+        referenceCode: refCode,
+        mailtoHref: `mailto:${EMAIL_ADDRESS}?subject=${subject}&body=${body}`,
       });
     } catch {
       setServerError(`Could not send request right now. Please call us at ${PHONE_DISPLAY}.`);
@@ -136,8 +146,8 @@ export function RequestForm({ selectedService, selectedTown }: RequestFormProps)
               Request received
             </h3>
             <p className="text-slate-600 mt-3 leading-relaxed">
-              Thanks, {confirmation.firstName}. We have your details and will call you back
-              shortly. For urgent leaks or no heat, please call us right away at{' '}
+              Thanks, {confirmation.firstName}. We have your details and will follow up shortly. For
+              urgent leaks or no heat, please call us right away at{' '}
               <a
                 href={TEL_HREF}
                 className="font-semibold text-[#0066B3] underline underline-offset-4 hover:text-[#004F8C] tabular-nums"
@@ -146,7 +156,7 @@ export function RequestForm({ selectedService, selectedTown }: RequestFormProps)
               </a>
               .
             </p>
-            <div className="mt-7 flex flex-wrap items-center gap-4">
+            <div className="mt-7 flex flex-wrap items-center gap-3">
               <a
                 href={TEL_HREF}
                 className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-lg bg-[#0066B3] text-white text-sm font-semibold hover:bg-[#004F8C] transition-colors duration-150 whitespace-nowrap"
@@ -154,10 +164,17 @@ export function RequestForm({ selectedService, selectedTown }: RequestFormProps)
                 <Phone className="w-4 h-4" aria-hidden="true" />
                 <span>Call {PHONE_DISPLAY}</span>
               </a>
+              <a
+                href={confirmation.mailtoHref}
+                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors duration-150 whitespace-nowrap"
+              >
+                <Mail className="w-4 h-4" aria-hidden="true" />
+                <span>Open in email</span>
+              </a>
               <button
                 type="button"
                 onClick={handleReset}
-                className="px-4 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors duration-150 whitespace-nowrap"
+                className="px-4 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors duration-150 whitespace-nowrap cursor-pointer"
               >
                 Send another request
               </button>
@@ -264,7 +281,7 @@ export function RequestForm({ selectedService, selectedTown }: RequestFormProps)
                 {t}
               </option>
             ))}
-            <option value="Other nearby town">Other nearby town</option>
+            <option value="Other Naugatuck Valley town">Other Naugatuck Valley town</option>
           </select>
           {errors.town && (
             <p id="err-town" className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-700">
@@ -317,7 +334,7 @@ export function RequestForm({ selectedService, selectedTown }: RequestFormProps)
                 key={u}
                 aria-pressed={active}
                 onClick={() => setField('urgency', u)}
-                className={`px-3 py-2.5 min-h-[40px] rounded-md text-xs font-semibold transition-all duration-150 text-center whitespace-nowrap truncate ${
+                className={`px-3 py-2.5 min-h-[40px] rounded-md text-xs font-semibold transition-all duration-150 text-center whitespace-nowrap truncate cursor-pointer ${
                   active
                     ? 'bg-white text-[#0066B3] shadow-sm border border-sky-200'
                     : 'text-slate-600 hover:text-slate-900'
@@ -339,7 +356,7 @@ export function RequestForm({ selectedService, selectedTown }: RequestFormProps)
           rows={4}
           value={form.message}
           onChange={(e) => setField('message', e.target.value)}
-          placeholder="Tell us what is happening (for example: basement water heater leaking, baseboard zone staying cold)"
+          placeholder="Tell us about your project or repair (for example: water heater replacement, kitchen remodel rough-in, or leaking pipe)"
           className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 text-sm focus:border-[#0066B3] focus:ring-2 focus:ring-[#0066B3]/15 outline-none transition-colors duration-150 resize-y"
         />
       </div>

@@ -1,47 +1,54 @@
 import { Phone } from 'lucide-react';
-import { PHONE_DISPLAY, TEL_HREF } from '../lib/service-request';
+import { PHONE_DISPLAY, TEL_HREF, type PageId } from '../lib/service-request';
 import { VanEttenLogo } from './VanEttenLogo';
 
-export function Header() {
+interface HeaderProps {
+  activePage: PageId;
+  onNavigate: (page: PageId) => void;
+}
+
+const NAV_ITEMS: Array<{ id: PageId; label: string }> = [
+  { id: 'services', label: 'Services' },
+  { id: 'area', label: 'Service Area' },
+  { id: 'reviews', label: 'Reviews' },
+  { id: 'request', label: 'Schedule' },
+];
+
+export function Header({ activePage, onNavigate }: HeaderProps) {
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-slate-200">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
-        <a
-          href="#top"
-          aria-label="Van Etten Plumbing & Heating home"
-          className="whitespace-nowrap shrink-0 flex items-center"
+        <button
+          type="button"
+          onClick={() => onNavigate('home')}
+          aria-label="Van Etten Plumbing & Heating, LLC home"
+          className="whitespace-nowrap shrink-0 flex items-center cursor-pointer"
         >
           <VanEttenLogo variant="header" />
-        </a>
+        </button>
 
         <nav
           aria-label="Primary navigation"
           className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600"
         >
-          <a
-            href="#services"
-            className="py-1 border-b-2 border-transparent hover:border-[#0066B3] hover:text-slate-950 transition-colors duration-150 whitespace-nowrap shrink-0"
-          >
-            Services
-          </a>
-          <a
-            href="#area"
-            className="py-1 border-b-2 border-transparent hover:border-[#0066B3] hover:text-slate-950 transition-colors duration-150 whitespace-nowrap shrink-0"
-          >
-            Service Area
-          </a>
-          <a
-            href="#reviews"
-            className="py-1 border-b-2 border-transparent hover:border-[#0066B3] hover:text-slate-950 transition-colors duration-150 whitespace-nowrap shrink-0"
-          >
-            Reviews
-          </a>
-          <a
-            href="#request"
-            className="py-1 border-b-2 border-transparent hover:border-[#0066B3] hover:text-slate-950 transition-colors duration-150 whitespace-nowrap shrink-0"
-          >
-            Request Service
-          </a>
+          {NAV_ITEMS.map((item) => {
+            const isActive = activePage === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onNavigate(item.id)}
+                aria-current={isActive ? 'page' : undefined}
+                className={`py-1 border-b-2 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                  isActive
+                    ? 'border-[#0066B3] text-slate-950 font-semibold'
+                    : 'border-transparent hover:border-[#0066B3] hover:text-slate-950'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
         </nav>
 
         <div className="flex items-center shrink-0">
@@ -54,6 +61,28 @@ export function Header() {
           </a>
         </div>
       </div>
+
+      {/* Compact mobile page navigation */}
+      <nav
+        aria-label="Mobile page navigation"
+        className="md:hidden border-t border-slate-100 px-3 py-1.5 flex items-center justify-around gap-1 overflow-x-auto bg-white"
+      >
+        {NAV_ITEMS.map((item) => {
+          const isActive = activePage === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onNavigate(item.id)}
+              className={`px-2.5 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+                isActive ? 'text-[#0066B3] bg-sky-50' : 'text-slate-600'
+              }`}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </nav>
     </header>
   );
 }
